@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="750" viewBox="0 0 1080 750" font-family="Helvetica,Arial,sans-serif">
+<title>STM32F407 board  to  320x240 4-gray LCD (STN, no controller)</title>
+<rect width="1080" height="750" fill="#ffffff"/>
+<text x="540.0" y="34" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">STM32F407 board  to  320x240 4-gray LCD (STN, no controller)</text>
+<rect x="40" y="60" width="320" height="510" rx="8" fill="#eaf5ea" stroke="#444" stroke-width="2"/>
+<rect x="720" y="60" width="320" height="510" rx="8" fill="#eaf0fb" stroke="#444" stroke-width="2"/>
+<text x="200.0" y="86" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">STM32F407VGT6 board (GPIOD)</text>
+<text x="880.0" y="86" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">LCD module</text>
+<text x="54" y="125" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD0</text>
+<text x="1026" y="125" font-size="14" text-anchor="end" fill="#111" font-weight="normal">D0  data bit 0</text>
+<line x1="360" y1="120" x2="720" y2="120" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,120 710,115 710,125" fill="#bf3989"/>
+<circle cx="360" cy="120" r="5" fill="#bf3989"/>
+<circle cx="720" cy="120" r="5" fill="#bf3989"/>
+<text x="540.0" y="112" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">4-bit data bus</text>
+<text x="54" y="171" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD1</text>
+<text x="1026" y="171" font-size="14" text-anchor="end" fill="#111" font-weight="normal">D1  data bit 1</text>
+<line x1="360" y1="166" x2="720" y2="166" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,166 710,161 710,171" fill="#bf3989"/>
+<circle cx="360" cy="166" r="5" fill="#bf3989"/>
+<circle cx="720" cy="166" r="5" fill="#bf3989"/>
+<text x="540.0" y="158" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">4-bit data bus</text>
+<text x="54" y="217" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD2</text>
+<text x="1026" y="217" font-size="14" text-anchor="end" fill="#111" font-weight="normal">D2  data bit 2</text>
+<line x1="360" y1="212" x2="720" y2="212" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,212 710,207 710,217" fill="#bf3989"/>
+<circle cx="360" cy="212" r="5" fill="#bf3989"/>
+<circle cx="720" cy="212" r="5" fill="#bf3989"/>
+<text x="540.0" y="204" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">4-bit data bus</text>
+<text x="54" y="263" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD3</text>
+<text x="1026" y="263" font-size="14" text-anchor="end" fill="#111" font-weight="normal">D3  data bit 3</text>
+<line x1="360" y1="258" x2="720" y2="258" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,258 710,253 710,263" fill="#bf3989"/>
+<circle cx="360" cy="258" r="5" fill="#bf3989"/>
+<circle cx="720" cy="258" r="5" fill="#bf3989"/>
+<text x="540.0" y="250" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">4-bit data bus</text>
+<text x="54" y="309" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD4</text>
+<text x="1026" y="309" font-size="14" text-anchor="end" fill="#111" font-weight="normal">FLM  first line marker</text>
+<line x1="360" y1="304" x2="720" y2="304" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,304 710,299 710,309" fill="#bf3989"/>
+<circle cx="360" cy="304" r="5" fill="#bf3989"/>
+<circle cx="720" cy="304" r="5" fill="#bf3989"/>
+<text x="540.0" y="296" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">start of frame</text>
+<text x="54" y="355" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD6</text>
+<text x="1026" y="355" font-size="14" text-anchor="end" fill="#111" font-weight="normal">LP  line pulse (latch)</text>
+<line x1="360" y1="350" x2="720" y2="350" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,350 710,345 710,355" fill="#bf3989"/>
+<circle cx="360" cy="350" r="5" fill="#bf3989"/>
+<circle cx="720" cy="350" r="5" fill="#bf3989"/>
+<text x="540.0" y="342" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">end of line</text>
+<text x="54" y="401" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD7</text>
+<text x="1026" y="401" font-size="14" text-anchor="end" fill="#111" font-weight="normal">CP  data clock</text>
+<line x1="360" y1="396" x2="720" y2="396" stroke="#bf3989" stroke-width="3"/>
+<polygon points="720,396 710,391 710,401" fill="#bf3989"/>
+<circle cx="360" cy="396" r="5" fill="#bf3989"/>
+<circle cx="720" cy="396" r="5" fill="#bf3989"/>
+<text x="540.0" y="388" font-size="13" text-anchor="middle" fill="#bf3989" font-weight="bold">clock, 2 nibbles per byte</text>
+<text x="54" y="447" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD5  (via 470 ohm)</text>
+<text x="1026" y="447" font-size="14" text-anchor="end" fill="#111" font-weight="normal">BC557 (PNP) base</text>
+<line x1="360" y1="442" x2="720" y2="442" stroke="#d9730d" stroke-width="3"/>
+<polygon points="720,442 710,437 710,447" fill="#d9730d"/>
+<circle cx="360" cy="442" r="5" fill="#d9730d"/>
+<circle cx="720" cy="442" r="5" fill="#d9730d"/>
+<text x="540.0" y="434" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">backlight: low = on</text>
+<text x="54" y="493" font-size="14" text-anchor="start" fill="#111" font-weight="normal">PD12  TIM4_CH1 PWM</text>
+<text x="1026" y="493" font-size="14" text-anchor="end" fill="#111" font-weight="normal">LCD contrast / bias input</text>
+<line x1="360" y1="488" x2="720" y2="488" stroke="#d9730d" stroke-width="3"/>
+<polygon points="720,488 710,483 710,493" fill="#d9730d"/>
+<circle cx="360" cy="488" r="5" fill="#d9730d"/>
+<circle cx="720" cy="488" r="5" fill="#d9730d"/>
+<text x="540.0" y="480" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">PWM duty 110/500 (required)</text>
+<text x="54" y="539" font-size="14" text-anchor="start" fill="#111" font-weight="normal">GND</text>
+<text x="1026" y="539" font-size="14" text-anchor="end" fill="#111" font-weight="normal">GND</text>
+<line x1="360" y1="534" x2="720" y2="534" stroke="#333333" stroke-width="3"/>
+<circle cx="360" cy="534" r="5" fill="#333333"/>
+<circle cx="720" cy="534" r="5" fill="#333333"/>
+<text x="540.0" y="526" font-size="13" text-anchor="middle" fill="#333333" font-weight="bold">common ground</text>
+<text x="40" y="616" font-size="13" text-anchor="start" fill="#333" font-weight="normal">The firmware draws the image itself: 3 bit planes x 240 lines per refresh = 720 line pulses, one TIM3 interrupt (about 34 us) per line.</text>
+<text x="40" y="636" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Each line is 320 pixels = 40 bytes, sent as 80 nibbles on D0-D3, every nibble clocked with CP; LP latches the line, FLM marks line 0 of each plane.</text>
+<text x="40" y="656" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Backlight: on the LCD module resistor R27 was removed and replaced by a BC557 with 470 ohm to its base; PD5 low switches it on.</text>
+<text x="40" y="676" font-size="13" text-anchor="start" fill="#333" font-weight="normal">PD12 PWM is required: without it the display stays blank (found while flashing). Exact LCD connector pin numbers: see the module&#x27;s datasheet.</text>
+<text x="40" y="696" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Signal pin names are from main.c (LCD_D0..LCD_CP) and setup_timers.h; the physical wiring was not re-measured.</text>
+</svg>

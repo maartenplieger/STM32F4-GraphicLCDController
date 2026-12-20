@@ -1,5 +1,5 @@
 void setPixel (uint16_t x, uint16_t y, uint8_t c) {
-  if(x>319 && y > 239)return;
+  if(x>319 || y>239)return;
   uint16_t p = (x+y*320) / 8;
   uint8_t px = 0;
   
@@ -19,7 +19,7 @@ void setPixel (uint16_t x, uint16_t y, uint8_t c) {
     lcdDataArray[p + 320*240*0/8]|=px;lcdDataArray[p + 320*240*1/8]&=~px;lcdDataArray[p + 320*240*2/8]&=~px;
   }
   if(c==2){
-    lcdDataArray[p + 320*240*0/8]|=~px;lcdDataArray[p + 320*240*1/8]|=px;lcdDataArray[p + 320*240*2/8]&=~px;
+    lcdDataArray[p + 320*240*0/8]|=px;lcdDataArray[p + 320*240*1/8]|=px;lcdDataArray[p + 320*240*2/8]&=~px;
   }
   if(c==3){
     lcdDataArray[p + 320*240*0/8]|=px;lcdDataArray[p + 320*240*1/8]|=px;lcdDataArray[p + 320*240*2/8]|=px;

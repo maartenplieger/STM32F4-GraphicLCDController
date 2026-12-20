@@ -43,7 +43,7 @@
 #define LCD_CP GPIO_Pin_7
 
 /* Define frame buffer */
-#define DMAbufferSizeRx ((320*240*3)/8) + 1
+#define DMAbufferSizeRx (((320*240*3)/8) + 1)
 uint8_t dmaisactive = 0;
 __IO uint8_t lcdDataArray[DMAbufferSizeRx];
 
@@ -59,6 +59,16 @@ uint16_t dmatimer1 = 0;
 uint16_t dmatimer2 = 0;
 uint8_t dmatimehasreachedtreshold = 0;
 uint8_t dmatimehastresholdtriggered = 0;
+/* Frame resync: the DMA buffer is circular and exactly one frame long, so if a
+ * frame is cut off halfway (SPI byte lost, master restarted, idle re-init in the
+ * middle of a frame) all following frames are rotated in the buffer (the picture
+ * is shifted vertically). Detect "transfer stopped halfway" and restart the DMA
+ * so the write pointer is back at byte 0. */
+#define DMA_STALL_LINES 1200 /* TIM3 interrupts (about 34 us each) without DMA progress, about 40 ms */
+static volatile uint8_t dmaStallResync = 0;
+static volatile uint8_t dmaMidFrame = 0;
+static uint16_t dmaLastNdtr = DMAbufferSizeRx;
+static uint16_t dmaStallLines = 0;
 static uint16_t lcdYCounter = 0;
 static uint8_t lcdCmd = LCD_BACKLIGHT_LEDA;
 
@@ -89,6 +99,17 @@ void TIM3_IRQHandler(void) {
   
   if (TIM_GetITStatus(TIM3, TIM_IT_CC1) != RESET) {
     TIM_ClearITPendingBit(TIM3, TIM_IT_CC1);
+  }
+
+  {
+    uint16_t ndtr = DMA_GetCurrDataCounter(DMA2_Stream2);
+    dmaMidFrame = (ndtr != DMAbufferSizeRx);
+    if (ndtr != DMAbufferSizeRx && ndtr == dmaLastNdtr) {
+      if (++dmaStallLines > DMA_STALL_LINES) { dmaStallResync = 1; dmaStallLines = 0; }
+    } else {
+      dmaStallLines = 0;
+    }
+    dmaLastNdtr = ndtr;
   }
 
   if ((lcdYCounter % 240) == 0){
@@ -140,11 +161,18 @@ int main(void) {
   setup_timers();    
 
   while(1){
-    if (dmatimehasreachedtreshold == 1 && dmatimehastresholdtriggered == 0){
+    if (dmaStallResync) {
+      /* A frame stopped halfway: restart DMA so the next frame starts at byte 0 */
+      dmaStallResync = 0;
+      DMAconfig();
+      init_SPI1();
+      dmaLastNdtr = DMAbufferSizeRx;
+    } else if (dmatimehasreachedtreshold == 1 && dmatimehastresholdtriggered == 0 && !dmaMidFrame){
+      /* Idle re-init, never in the middle of a frame (that rotated the picture) */
       dmatimehastresholdtriggered = 1; 
       DMAconfig();
       init_SPI1();
-     
+      dmaLastNdtr = DMAbufferSizeRx;
     } else {
       /* Last byte controlls backlight of screen (0 is off, 255 is on) */
       if(lcdDataArray[DMAbufferSizeRx - 1] == 0) {

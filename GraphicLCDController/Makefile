@@ -88,6 +88,8 @@ CFLAGS += -mfloat-abi=hard -mfpu=fpv4-sp-d16
 # tell ld which linker file to use
 # (this file is in the current directory)
 LFLAGS  = -Tstm32_flash.ld
+# newlib of current arm-none-eabi toolchains needs stub syscalls (_sbrk, _write, ...)
+LFLAGS += --specs=nosys.specs
 
 
 ######################################################################
@@ -105,11 +107,15 @@ $(PROJ_NAME).elf: $(SRCS)
 clean:
 	rm -f *.o $(PROJ_NAME).elf $(PROJ_NAME).hex $(PROJ_NAME).bin
 
-# Flash the STM32F4
+# Flash over USB DFU (board in DFU mode, see Readme.md)
+flash-dfu:
+	dfu-util -a 0 -s 0x08000000:leave -D $(PROJ_NAME).bin
+
+# Flash the STM32F4 with an st-link
 flash: 
 	st-flash write $(PROJ_NAME).bin 0x8000000
 
-.PHONY: debug
+.PHONY: flash flash-dfu debug
 debug:
 # before you start gdb, you must start st-util
 	$(GDB) $(PROJ_NAME).elf

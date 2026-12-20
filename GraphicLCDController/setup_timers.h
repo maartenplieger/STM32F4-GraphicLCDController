@@ -30,6 +30,39 @@ void setup_timers() {
   // TIM_ARRPreloadConfig(TIM3, ENABLE);
   /* TIM3 enable counter */
   TIM_Cmd(TIM3, ENABLE);
+  
+
+  /* PWM configuration PD12 */
+  
+    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);
+
+  GPIO_InitTypeDef gpioStructure;
+  gpioStructure.GPIO_Pin = GPIO_Pin_12;
+  gpioStructure.GPIO_Mode = GPIO_Mode_AF;
+  gpioStructure.GPIO_Speed = GPIO_Speed_50MHz;
+  GPIO_Init(GPIOD, &gpioStructure);
+  
+  RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM4, ENABLE);
+
+  TIM_TimeBaseInitTypeDef timerInitStructure;
+  timerInitStructure.TIM_Prescaler = 2;
+  timerInitStructure.TIM_CounterMode = TIM_CounterMode_Up;
+  timerInitStructure.TIM_Period = 500;
+  timerInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;
+  timerInitStructure.TIM_RepetitionCounter = 0;
+  TIM_TimeBaseInit(TIM4, &timerInitStructure);
+  TIM_Cmd(TIM4, ENABLE);
+  
+  TIM_OCInitTypeDef outputChannelInit = {0,};
+  outputChannelInit.TIM_OCMode = TIM_OCMode_PWM1;
+  outputChannelInit.TIM_Pulse = 110; // PWM duration from Period
+  outputChannelInit.TIM_OutputState = TIM_OutputState_Enable;
+  outputChannelInit.TIM_OCPolarity = TIM_OCPolarity_High;
+
+  TIM_OC1Init(TIM4, &outputChannelInit);
+  TIM_OC1PreloadConfig(TIM4, TIM_OCPreload_Enable);
+
+  GPIO_PinAFConfig(GPIOD, GPIO_PinSource12, GPIO_AF_TIM4);
 }
 
 
