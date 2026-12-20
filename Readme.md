@@ -44,7 +44,7 @@ def send(levels, backlight=True):             # levels: uint8 array of 240 rows 
         spi.xfer2(frame[i:i + 1024].tolist())
 ```
 
-A complete driver (reset and boot pins, buttons, timing) is `smartmeter/lcd_stm32.py` in the smartmeterdisplay project.
+A complete driver (reset and boot pins, timing) is `smartmeter/lcd_stm32.py` in the smartmeterdisplay project.
 
 ### Files ###
 

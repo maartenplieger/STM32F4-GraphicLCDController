@@ -1,8 +1,10 @@
 # Wiring
 
-Electrical connections of the smart meter display: Raspberry Pi Zero 2 W, STM32F407 board and the 320x240 LCD.
-Signal names and pins are taken from the software (`main.c`, `setup_timers.h`, `spi_dma.h` here and `smartmeter/lcd_stm32.py`
-in the smartmeterdisplay project); the physical wiring was not re-measured, except that the UART link (USART1, PA9/PA10, confirmed)
+Electrical connections of the LCD controller: a Raspberry Pi Zero 2 W as host, the STM32F407 board and the 320x240 LCD.
+The application on top (pages, buttons) is not part of this project; it is in
+[smartmeterdisplay](https://github.com/maartenplieger/smartmeterdisplay).
+Signal names and pins are taken from the software (`main.c`, `setup_timers.h`, `spi_dma.h`) and from a Raspberry Pi that drives
+the board; the physical wiring was not re-measured, except that the UART link (USART1, PA9/PA10, confirmed)
 is proven by flashing the board with `stm32flash`.
 
 ## Raspberry Pi to STM32 board
@@ -22,16 +24,9 @@ is proven by flashing the board with `stm32flash`.
 | GPIO15 RXD / 10 | PA9 USART1_TX | flashing with `stm32flash` |
 | GND / 6 | GND | common ground |
 
-Everything is 3.3 V logic. The three case buttons are only on the Pi: 3.3 V (pin 1) through a switch to the GPIO, the Pi enables an
-internal pull-down on each input (debounced by sampling, see `smartmeter/buttons.py`):
+Everything is 3.3 V logic.
 
-| Button | Pi (BCM / header pin) | Function |
-|---|---|---|
-| red | GPIO12 / 32 | backlight off (any press switches it on for 60 s) |
-| blue | GPIO25 / 22 | next variant of the current section (zoom levels, administration page) |
-| yellow | GPIO24 / 18 | next section (electricity, gas, weather) |
-
-Modes (set by the Pi before every start, see `lcd_stm32.py` and `flash_firmware.sh`):
+Modes (set by the host before every start):
 
 | Mode | BOOT0 | BOOT1 | then |
 |---|---|---|---|

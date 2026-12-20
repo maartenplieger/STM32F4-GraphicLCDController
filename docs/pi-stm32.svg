@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="842" viewBox="0 0 1080 842" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="730" viewBox="0 0 1080 730" font-family="Helvetica,Arial,sans-serif">
 <title>Raspberry Pi Zero 2 W  to  STM32F407 board (LCD controller)</title>
-<rect width="1080" height="842" fill="#ffffff"/>
+<rect width="1080" height="730" fill="#ffffff"/>
 <text x="540.0" y="34" font-size="22" text-anchor="middle" fill="#111" font-weight="bold">Raspberry Pi Zero 2 W  to  STM32F407 board (LCD controller)</text>
 <rect x="40" y="60" width="320" height="510" rx="8" fill="#eaf5ea" stroke="#444" stroke-width="2"/>
 <rect x="720" y="60" width="320" height="510" rx="8" fill="#eaf0fb" stroke="#444" stroke-width="2"/>
@@ -74,21 +74,8 @@
 <circle cx="360" cy="534" r="5" fill="#333333"/>
 <circle cx="720" cy="534" r="5" fill="#333333"/>
 <text x="540.0" y="526" font-size="13" text-anchor="middle" fill="#333333" font-weight="bold">common ground (needed)</text>
-<text x="40" y="606" font-size="14" text-anchor="start" fill="#8250df" font-weight="bold">Buttons (on the Pi only): 3.3 V (pin 1) --[switch]-- GPIO, with the Pi&#x27;s internal pull-down. Pressing any button also switches the backlight on.</text>
-<rect x="40" y="620" width="330" height="62" rx="8" fill="#ffffff" stroke="#d6342c" stroke-width="2"/>
-<circle cx="70" cy="651" r="16" fill="#d6342c" stroke="#333" stroke-width="1.5"/>
-<text x="100" y="645" font-size="13" text-anchor="start" fill="#333" font-weight="bold">red button: 1  backlight off</text>
-<text x="100" y="666" font-size="13" text-anchor="start" fill="#111" font-weight="normal">GPIO12 (pin 32)</text>
-<rect x="385" y="620" width="330" height="62" rx="8" fill="#ffffff" stroke="#1f6fd1" stroke-width="2"/>
-<circle cx="415" cy="651" r="16" fill="#1f6fd1" stroke="#333" stroke-width="1.5"/>
-<text x="445" y="645" font-size="13" text-anchor="start" fill="#333" font-weight="bold">blue button: 2  next variant</text>
-<text x="445" y="666" font-size="13" text-anchor="start" fill="#111" font-weight="normal">GPIO25 (pin 22)</text>
-<rect x="730" y="620" width="330" height="62" rx="8" fill="#ffffff" stroke="#f2c500" stroke-width="2"/>
-<circle cx="760" cy="651" r="16" fill="#f2c500" stroke="#333" stroke-width="1.5"/>
-<text x="790" y="645" font-size="13" text-anchor="start" fill="#333" font-weight="bold">yellow button: 3  next section</text>
-<text x="790" y="666" font-size="13" text-anchor="start" fill="#111" font-weight="normal">GPIO24 (pin 18)</text>
-<text x="40" y="728" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Both sides are 3.3 V logic: do not connect 5 V to any signal pin.</text>
-<text x="40" y="748" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Normal operation: SPI (blue) carries the 28801-byte frame (3 bit planes + backlight byte), BOOT0 low / BOOT1 high, reset released.</text>
-<text x="40" y="768" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Bootloader mode (flash_firmware.sh): BOOT0 high, BOOT1 low, pulse reset, then stm32flash talks over the UART (green) at 57600 8E1.</text>
-<text x="40" y="788" font-size="13" text-anchor="start" fill="#333" font-weight="normal">The UART wires go to USART1 (PA10 = RX, PA9 = TX); the STM32 bootloader answered on this link when flashing.</text>
+<text x="40" y="616" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Both sides are 3.3 V logic: do not connect 5 V to any signal pin.</text>
+<text x="40" y="636" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Normal operation: SPI (blue) carries the 28801-byte frame (3 bit planes + backlight byte), BOOT0 low / BOOT1 high, reset released.</text>
+<text x="40" y="656" font-size="13" text-anchor="start" fill="#333" font-weight="normal">Bootloader mode: BOOT0 high, BOOT1 low, pulse reset, then stm32flash talks over the UART (green) at 57600 8E1.</text>
+<text x="40" y="676" font-size="13" text-anchor="start" fill="#333" font-weight="normal">The UART wires go to USART1 (PA10 = RX, PA9 = TX); the STM32 bootloader answered on this link when flashing.</text>
 </svg>

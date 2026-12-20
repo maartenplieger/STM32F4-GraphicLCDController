@@ -181,13 +181,6 @@ int main(void) {
         lcdCmd &= ~LCD_BACKLIGHT_LEDA;
       }
     }
-    if(dmatimehastresholdtriggered == 1) {
-      if(byteCounter>128){
-        lcdDataArray[0 + 320*240*0/8]=15 ;lcdDataArray[0 + 320*240*1/8]=15 ;lcdDataArray[0 + 320*240*2/8]=15 ;
-      }else {
-        lcdDataArray[0 + 320*240*0/8]=240 ;lcdDataArray[0 + 320*240*1/8]=240 ;lcdDataArray[0 + 320*240*2/8]=240 ;
-      }
-    }
     /* Blink status led on development board to indicate flashing went OK*/
     if(byteCounter>128)GPIO_ResetBits(GPIOE, 1); else GPIO_SetBits(GPIOE, 1); 
     byteCounter++;
