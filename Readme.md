@@ -1,186 +1,135 @@
 # STM32F4 Graphic LCD Controller #
 
 Firmware that turns an STM32F407 board into a controller for a 320x240 STN graphic LCD **without its own controller**,
-with 4 gray levels (3 bit planes) and a switchable backlight. The STM32 refreshes the panel by itself (bit-banged on GPIOD,
-driven by a timer interrupt); a host sends complete frames to it over SPI, so the host does not have to do any timing.
-It is meant as a reusable "LCD as a peripheral" and is often used together with a Raspberry Pi as the host (the
-[smartmeterdisplay](https://github.com/maartenplieger/smartmeterdisplay) project uses it that way).
+with 8 gray levels and a switchable backlight. The STM32 refreshes the panel itself (bit-banged on GPIOD from a timer
+interrupt); a host sends complete frames over SPI and does not have to do any timing. The
+[smartmeterdisplay](https://github.com/maartenplieger/smartmeterdisplay) project uses it with a Raspberry Pi as the host.
 
-Demo: the rain radar page of the smartmeterdisplay project on the finished display (4 gray levels, backlight on):
+Pages of smartmeterdisplay on the finished display (8 gray levels, backlight on):
 
-![Radar page on the real display](docs/photos/demo-radar.jpg)
+<img src="docs/photos/demo-radar.jpg" width="400" alt="Rain radar page on the real display"> <img src="docs/photos/demo-beessies.jpg" width="400" alt="Beessies page on the real display">
+
+<img src="docs/photos/demo-gas.jpg" width="400" alt="Gas usage page on the real display"> <img src="docs/photos/demo-power.jpg" width="400" alt="Power usage page on the real display">
+
+## Wiring ##
 
 ![Raspberry Pi to STM32 wiring](docs/pi-stm32.svg)
 
 ![STM32 to LCD wiring](docs/stm32-lcd.svg)
 
-More detail (pin tables, bootloader/flash modes) is in [docs/wiring.md](docs/wiring.md). The board used here:
+Pin tables, the boot modes and the wiring of a replacement panel (Newhaven NHD-320240WG-ATMI-TZ#) are in
+[docs/wiring.md](docs/wiring.md). The board used here:
 
 <img src="docs/photos/stm32-board-top.jpg" width="300"> <img src="docs/photos/stm32-board-bottom-wiring.jpg" width="300">
 
 ## SPI protocol (host side) ##
 
-* SPI mode 0, slave, MSB first, 8 bits. Chip select is not used; the firmware does not look at it. 8 MHz works reliably with this firmware on jumper wires
-  from a Raspberry Pi; 32 MHz lost bytes.
-* One frame is **28801 bytes**: 3 bit planes of 9600 bytes (320x240 / 8) followed by 1 backlight byte (0 = off, anything else = on).
-  Send the whole frame in one go (any chunk size is fine, but keep gaps between chunks short, below about 30 ms).
+* SPI mode 0, slave, MSB first, 8 bits. Chip select is not used. 8 MHz works reliably on jumper wires from a Raspberry Pi;
+  32 MHz lost bytes.
+* One frame is **28801 bytes**: 3 bit planes of 9600 bytes (320x240 / 8), then 1 backlight byte (0 = off, anything else = on).
+  Any chunk size is fine, but keep the gaps between chunks below about 30 ms.
 * Within a plane: row by row, 40 bytes per row, the most significant bit is the left-most pixel.
-* Gray level n (0 = background .. 3 = darkest) sets the bits of planes 0..n-1: level 1 = plane 0 only, level 2 = planes 0 and 1,
-  level 3 = all three. The panel polarity is up to the host (invert the levels if the picture is negative).
-* The firmware restarts its DMA when a frame stalls for about 40 ms halfway and after about 0.5 s without a frame (it keeps
-  showing the last picture; after that the first 8 pixels of the top-left corner blink as a "no data" marker). Do not start a frame 0.4 - 0.6 s after the previous one on firmware built before the stall fix; see
-  "Frame synchronisation" below.
-
-Example (Python, Raspberry Pi):
+* The planes hold the gray level 0..7 (0 = background, 7 = darkest) as a **binary number**: plane 0 = bit 2, plane 1 = bit 1,
+  plane 2 = bit 0. Invert the levels on the host if the picture is negative.
 
 ```python
 import numpy as np, spidev
 spi = spidev.SpiDev(); spi.open(0, 0); spi.max_speed_hz = 8000000; spi.mode = 0
 
-def send(levels, backlight=True):             # levels: uint8 array of 240 rows x 320 columns, values 0..3
-    planes = [np.packbits(levels > i, axis=1).reshape(-1) for i in range(3)]
+def send(levels, backlight=True):             # levels: uint8 array of 240 rows x 320 columns, values 0..7
+    planes = [np.packbits((levels >> bit) & 1, axis=1).reshape(-1) for bit in (2, 1, 0)]
     frame = np.concatenate(planes + [np.array([255 if backlight else 0], np.uint8)])
     for i in range(0, len(frame), 1024):
         spi.xfer2(frame[i:i + 1024].tolist())
 ```
 
-A complete driver (reset and boot pins, timing) is `smartmeter/lcd_stm32.py` in the smartmeterdisplay project.
+A complete driver (reset and boot pins, timing) is `smartmeter/lcd_stm32.py` in smartmeterdisplay.
 
-### Files ###
+### Frame synchronisation ###
 
-Here is an overview of the files found in this project:
+The SPI slave has no frame sync: the DMA buffer is circular and exactly one frame long, so a frame that is cut off halfway
+shifts every following picture. The firmware therefore restarts its DMA when a half received frame makes no progress for
+about 40 ms, and after about 0.5 s without a frame (it keeps showing the last picture). To be safe, a host can avoid
+starting a frame 0.4 - 0.6 s after the previous one (`smartmeter/framing.py` in smartmeterdisplay does that).
 
-* .gdbinit: contains startup commands for gdb, the debugger.
-  If you don't want to use this file, you will have to enter the last two lines
-  every time when you start gdb: `target extended localhost:4242` and `load`.
-  This file is a copy of the
-  [original by Ross Wolin](https://github.com/rowol/stm32_discovery_arm_gcc/blob/master/blinky/.gdbinit).
-* Makefile: commented makefile used to compile the GraphicLCDController project.
-  You can use this file to see how the whole compilation process works and how
-  to use the tools.
-* main.c: this is the actual program (with comments).
-* stm32\_flash.ld: linker script provided by ST. Contains a description of the
-  memory layout used by the Cortex-M4.
-* stm32f4xx\_conf.h: this file is used to include the header files of the
-  standard peripheral library. It is a configuration file.
-  You could include those headers directly in
-  main.c, but the peripheral library includes this configuration header
-  (stm32f4xx.h includes it conditionally),
-  so we must provide it - or else we cannot compile our code against the library.
-  This file is provided by ST and is supposed to be adapted to every project.
-* system\_stm32f4xx.c: implements intialization code called from the startup file
-  startup\_stm32f4xx.s (present in the library).
-  This file is provided by ST.
+## Gray levels ##
 
-#### Missing files ####
+**8 levels (default, `make`)**: the line interrupt sends every line in 7 passes; a pixel is lit in a pass if its level is
+above the pass' threshold. The thresholds are done in the order 0,5,2,4,1,6,3, which spreads the on-time of every level
+over the refresh and reduces flicker. A refresh takes about 30 ms (33 Hz). Tested on the real display.
 
-This project does not include the peripheral library used to build the
-program. You can however download the library from ST (see link below).
-In my setup I have extracted the library in a folder one level above the
-"GraphicLCDController" folder. That is I have the following directory structure:
+* `CP_NOPS` (default 16) sets the width of the data clock pulse and with it the refresh rate; 24 gives 25 Hz.
+* `CONTRAST_PWM` (default 128 out of 500) is the contrast PWM on PD12. A faster refresh makes the picture lighter, so the
+  two go together; another panel may need another value. For 25 Hz: `make EXTRA_DEFS="-DCP_NOPS=24 -DCONTRAST_PWM=110"`.
+* `EXTRA_DEFS="-DISR_STATS"` measures the interrupt times (read them with `tools/isr_stats.sh` in smartmeterdisplay).
+* 16 levels do not work: 15 passes would refresh at about 8 Hz.
 
+**4 levels (`make GRAY8=0`)**: the original firmware, 3 passes per refresh (40 Hz), contrast PWM 110. Same protocol and
+frame size, but the planes are thermometer coded: level n (0..3) sets the bits of planes 0..n-1. Do not mix the two: the
+host must send the coding that the flashed firmware expects.
 
-    - stm +
-          |- STM32F4-Discovery_FW_V1.1.0/ (In .gitignore)
-          |          +
-          |          | - Libraries
-          |          | - MCD-ST Liberty SW License Agreement 20Jul2011 v0.1.pdf
-          |          | - Project
-          |          | - Release_Notes.html
-          |          | - Utilities
-          |          | - _htmresc
-          |
-          |- GraphicLCDController/ +
-                     | - .gdbinit
-                     | - Makefile
-                     | - Readme.md
-                     | - main.c
-                     | - stm32_flash.ld
-                     | - stm32f4xx_conf.h
-                     | - system_stm32f4xx.c
+```python
+planes = [np.packbits(levels > i, axis=1).reshape(-1) for i in range(3)]   # levels 0..3
+```
 
-                     
-If you search STM32F4-Discovery_FW_V1.1.0 / STM32F4-Discovery_FW_V1.1.0.tar.gz on the web you will find that the library is offered in many projects.
+Binaries in `GraphicLCDController/` (built with arm-gnu-toolchain 13.3): `graphiclcdcontroller.bin` is the 8-level
+firmware that runs on the smart meter display. `graphiclcdcontroller-4gray.bin/.hex/.elf` is the 4-level firmware as it
+was last tested on the display, built before the 8-level work; the current sources build a slightly different 4-level
+binary (same behaviour, not tested on the display). `make GRAY8=0` writes to the `-4gray` names.
 
-### Notes on this firmware ###
+## Building ##
 
-* The display needs the PWM on PD12 (TIM4 channel 1) that `setup_timers.h` starts; a build without it shows a blank screen.
-* `setPixel.h`: bounds check is `x>319 || y>239`; gray level 2 sets plane 0 with `|=px`.
-* DMA resync (`main.c`, TIM3 interrupt + main loop): see "Frame synchronisation" below.
-* The binaries in `GraphicLCDController/` (.bin/.hex/.elf) are built from these sources with arm-gnu-toolchain 13.3 and
-  are what runs on the smart meter display (flashed over the UART, see above).
+The ST peripheral library is not in this repository: search the web for `STM32F4-Discovery_FW_V1.1.0` and unpack it next
+to the `GraphicLCDController` folder, or point the Makefile at it with `STM_DIR`.
 
-### Tools and software requirements ###
-
-* Boot device in DFU mode:
-Can be activated with pins BOOT0=1 and BOOT1=0 at startup. 
-
-Normally you only need to short BOOT1 to ground while pressing reset, after that the device is recognised as a DFU device which can be programmed with DFU-Util.
-
-After that put BOOT0 to ground, when powering up the second led on the STM board should burn.
-
-* Installation of required tools on Ubuntu 16.0.4
 ```
 sudo apt install dfu-util gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi gcc-arm-none-eabi gdb-arm-none-eabi binutils-arm-none-eabi
-```
-* dfu-util commands:
-```
-dfu-util -a 0 -s 0x08000000:leave -D graphiclcdcontroller.bin
-```
-* To compile and send the binary to the stm board do:
-```
-cd stm/GraphicLCDController
-make
-dfu-util -a 0 -s 0x08000000:leave -D graphiclcdcontroller.bin
-```
-
-#### Building without installing anything (no sudo) ####
-
-If `arm-none-eabi-gcc` is not installed, download the toolchain tarball
-("arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz" from developer.arm.com), unpack it anywhere and put its `bin/`
-directory on the `PATH`. The ST library (`STM32F4-Discovery_FW_V1.1.0`) is not in this repository (see "Missing files");
-if it lives somewhere else, point the Makefile at it:
-```
-export PATH=/path/to/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin:$PATH
 cd GraphicLCDController
-make STM_DIR=/path/to/STM32F4-Discovery_FW_V1.1.0
+make                                             # or: make STM_DIR=/path/to/STM32F4-Discovery_FW_V1.1.0
 ```
-The Makefile passes `--specs=nosys.specs`; without it current toolchains fail to link (`undefined reference to _sbrk/_write`).
 
-#### Flashing from Windows / WSL ####
+Without sudo: download "arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz" from developer.arm.com, unpack it
+anywhere and put its `bin/` directory on the `PATH`.
 
-DFU needs the board's USB port. In WSL the USB device is not visible by default: install
-[usbipd-win](https://github.com/dorssel/usbipd-win) on Windows, put the board in DFU mode (see above), then in an
-administrator PowerShell: `usbipd list`, `usbipd bind --busid <id>`, `usbipd attach --wsl --busid <id>`
-(the DFU device is `0483:df11`). After that `lsusb` and `dfu-util -l` in WSL show it, and `make flash-dfu` works
-(`sudo` is needed for USB access unless a udev rule is set up).
+## Flashing ##
 
-#### Flashing over UART (when there is no USB link) ####
+**USB DFU**: start the board with BOOT0=1 and BOOT1=0 (pulse reset), then:
 
-The STM32's built-in bootloader also listens on USART1 (PA9 = TX, PA10 = RX). Wire the Raspberry Pi's GPIO14 (TX, pin 8) to PA10,
-GPIO15 (RX, pin 10) to PA9 and connect the grounds. The Pi also drives RESET/BOOT0/BOOT1 (GPIO 17/27/22). On the Pi:
-`sudo apt install stm32flash`, put `enable_uart=1` and `dtoverlay=miniuart-bt` in `/boot/config.txt` (the bootloader needs even
-parity, so the PL011 UART is needed, not the mini UART) and remove `console=serial0,115200` from `/boot/cmdline.txt`. Then set
-BOOT0=1, BOOT1=0, pulse reset and run `stm32flash -w graphiclcdcontroller.bin -v /dev/serial0` (this is what `flash_firmware.sh`
-in the smartmeterdisplay project does).
+```
+make flash-dfu        # dfu-util -a 0 -s 0x08000000:leave -D graphiclcdcontroller.bin
+```
 
-#### Frame synchronisation ####
+Set BOOT0 low again for normal operation; when powering up, the second LED on the STM board should light up.
 
-The SPI slave has no frame sync: the DMA buffer is circular and exactly one frame (28801 bytes) long, so a frame that is
-cut off halfway rotates every following frame (the picture is shifted vertically). The TIM3 interrupt therefore watches the
-DMA counter; when a half received frame makes no progress for about 40 ms the DMA is restarted (`dmaStallResync` in
-`main.c`). The idle re-init after about 0.5 s is skipped while a frame is arriving. The Raspberry Pi side additionally
-avoids sending a frame 0.38-0.6 s after the previous one (`smartmeter/framing.py` in the smartmeterdisplay project).
+In WSL the USB device has to be passed through first: install
+[usbipd-win](https://github.com/dorssel/usbipd-win), then in an administrator PowerShell `usbipd list`,
+`usbipd bind --busid <id>` and `usbipd attach --wsl --busid <id>` (the DFU device is `0483:df11`). `sudo` is needed for
+USB access unless a udev rule is set up.
 
+**UART** (when there is no USB link): the built-in bootloader also listens on USART1. Wire the Pi's GPIO14 (TX) to PA10,
+GPIO15 (RX) to PA9 and connect the grounds. On the Pi: `sudo apt install stm32flash`, put `enable_uart=1` and
+`dtoverlay=miniuart-bt` in `/boot/config.txt` (the bootloader needs even parity, so the PL011 UART) and remove
+`console=serial0,115200` from `/boot/cmdline.txt`. Then start the bootloader as above and run
+`stm32flash -w graphiclcdcontroller.bin -v /dev/serial0`. `flash_firmware.sh` in smartmeterdisplay does all of this,
+driving RESET/BOOT0/BOOT1 from GPIO 17/27/22.
 
-### Thanks ###
+## Files ##
 
-* Many thanks to [Malkavian](https://github.com/Malkavian). This project has been based on Malkavian 's stm32 blink tutorial at [blinky](https://github.com/Malkavian/tuts/tree/master/stm/blinky)
+* `main.c`: the line interrupt that refreshes the panel, and the frame resync.
+* `spi_dma.h`, `setup_timers.h`, `setup_ports.h`, `rcc_set_frequency.h`, `setPixel.h`: included by `main.c`: the SPI slave
+  with DMA into the frame buffer, the timers (line interrupt, contrast PWM), the GPIO ports, the clock (240 MHz, timers at
+  120 MHz) and the picture that is shown after a reset.
+* `Makefile`, `stm32_flash.ld`, `stm32f4xx_conf.h`, `system_stm32f4xx.c`: build file, and the linker script, library
+  configuration and startup code from ST.
+* `.gdbinit`: startup commands for gdb (`make debug`, with st-util running), a copy of the
+  [original by Ross Wolin](https://github.com/rowol/stm32_discovery_arm_gcc/blob/master/blinky/.gdbinit).
 
-* Many thanks to [Ross Wolin](https://github.com/rowol) for writting
-  [this article](http://www.wolinlabs.com/blog/linux.stm32.discovery.gcc.html)
-  where he shows how to use a makefile to build an application on Linux against
-  the standard peripheral library for the STM32F4 board.
+The display needs the PWM on PD12 (TIM4 channel 1) that `setup_timers.h` starts; a build without it shows a blank screen.
 
-  The makefile found in this project is based on Ross Wolin's
-  [makefile](https://github.com/rowol/stm32_discovery_arm_gcc/blob/master/blinky/Makefile).
+## Thanks ##
+
+* [Malkavian](https://github.com/Malkavian): this project is based on the
+  [blinky](https://github.com/Malkavian/tuts/tree/master/stm/blinky) tutorial.
+* [Ross Wolin](https://github.com/rowol), for [this article](http://www.wolinlabs.com/blog/linux.stm32.discovery.gcc.html)
+  on building against the standard peripheral library with a makefile on Linux; the
+  [makefile](https://github.com/rowol/stm32_discovery_arm_gcc/blob/master/blinky/Makefile) here is based on his.

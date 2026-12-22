@@ -44,21 +44,14 @@ DMA_Init(DMA2_Stream2, &DMA_InitStructure);
 
 
 
-DMA_ITConfig(DMA2_Stream2, DMA_IT_TC , ENABLE); //| DMA_IT_HT
-
-/* Enable the DMA channel */
+DMA_ITConfig(DMA2_Stream2, DMA_IT_TC , ENABLE);   /* interrupt when a whole frame has arrived */
 
 DMA_ClearFlag(DMA2_Stream2, DMA_FLAG_FEIF2|DMA_FLAG_DMEIF2|DMA_FLAG_TEIF2|DMA_FLAG_HTIF2|DMA_FLAG_TCIF2);
-//DMA_ClearFlag(DMA2_Stream5, DMA_FLAG_FEIF5|DMA_FLAG_DMEIF5|DMA_FLAG_TEIF5|DMA_FLAG_HTIF5|DMA_FLAG_TCIF5);
 
+DMA_Cmd(DMA2_Stream2, ENABLE); // Enable the DMA stream that receives from SPI1
 
-DMA_Cmd(DMA2_Stream2, ENABLE); // Enable the DMA SPI TX Stream
-//DMA_Cmd(DMA2_Stream5, ENABLE); // Enable the DMA SPI RX Stream
-
-
-// Enable the SPI Rx/Tx DMA request
+// Enable the SPI Rx DMA request
 SPI_I2S_DMACmd(SPI1, SPI_I2S_DMAReq_Rx, ENABLE);
-// SPI_I2S_DMACmd(SPI3, SPI_I2S_DMAReq_Tx, ENABLE);
 
 SPI_Cmd(SPI1, ENABLE);
 
@@ -66,8 +59,6 @@ SPI_Cmd(SPI1, ENABLE);
 
 
 
-
-uint16_t dmap = 0;
 
 void DMA2_Stream2_IRQHandler(void)  
 {
@@ -110,18 +101,8 @@ void init_SPI1(void){
 	
 	// enable clock for used IO pins
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOE, ENABLE);
-	
-// 	/* Configure the chip select pin
-// 	   in this case we will use PE7 */
-// 	GPIO_InitStruct.GPIO_Pin = GPIO_Pin_7;
-// 	GPIO_InitStruct.GPIO_Mode = GPIO_Mode_OUT;
-// 	GPIO_InitStruct.GPIO_OType = GPIO_OType_PP;
-// 	GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;
-// 	GPIO_InitStruct.GPIO_PuPd = GPIO_PuPd_UP;
-// 	GPIO_Init(GPIOE, &GPIO_InitStruct);
-// 	
-// 	GPIOE->BSRRL |= GPIO_Pin_7; // set PE7 high
-	
+
+	/* no chip select pin: the slave is always selected (software NSS, below) */
 	// enable peripheral clock
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_SPI1, ENABLE);
 	
@@ -134,8 +115,8 @@ void init_SPI1(void){
 	SPI_InitStruct.SPI_DataSize = SPI_DataSize_8b; // one packet of data is 8 bits wide
 	SPI_InitStruct.SPI_CPOL = SPI_CPOL_Low;        // clock is low when idle
 	SPI_InitStruct.SPI_CPHA = SPI_CPHA_1Edge;      // data sampled at first edge
-	SPI_InitStruct.SPI_NSS = SPI_NSS_Soft ;//| SPI_NSSInternalSoft_Set; // set the NSS management to internal and pull internal NSS high
-	SPI_InitStruct.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_4; // SPI frequency is APB2 frequency / 4
+	SPI_InitStruct.SPI_NSS = SPI_NSS_Soft;         // software NSS; the internal NSS is pulled low below, so the slave is always selected
+	SPI_InitStruct.SPI_BaudRatePrescaler = SPI_BaudRatePrescaler_4; // not used by a slave: the master makes the clock
 	SPI_InitStruct.SPI_FirstBit = SPI_FirstBit_MSB;// data is transmitted MSB first
 	SPI_Init(SPI1, &SPI_InitStruct); 
         

@@ -1,5 +1,12 @@
-# Name of the binaries.
+# 8 gray levels (binary coded planes) by default; make GRAY8=0 builds the 4-level firmware (thermometer coded planes)
+GRAY8 ?= 1
+
+# Name of the binaries: graphiclcdcontroller.* is always the 8-level firmware, the 4-level one gets its own name
+ifeq ($(GRAY8),1)
 PROJ_NAME=graphiclcdcontroller
+else
+PROJ_NAME=graphiclcdcontroller-4gray
+endif
 
 ######################################################################
 #                         SETUP SOURCES                              #
@@ -71,6 +78,10 @@ INCLUDE = $(addprefix -I,$(INC_DIRS))
 
 # #defines needed when working with the STM library
 DEFS    = -DUSE_STDPERIPH_DRIVER
+ifeq ($(GRAY8),1)
+DEFS   += -DGRAY8
+endif
+DEFS   += $(EXTRA_DEFS)
 # if you use the following option, you must implement the function 
 #    assert_failed(uint8_t* file, uint32_t line)
 # because it is conditionally used in the library

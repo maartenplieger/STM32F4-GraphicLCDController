@@ -14,7 +14,7 @@ void setup_timers() {
   
   /* Time base configuration */
   
-  TIM_TimeBaseStructure.TIM_Period = 4*1024;
+  TIM_TimeBaseStructure.TIM_Period = LINE_CLOCKS;
   TIM_TimeBaseStructure.TIM_Prescaler = 0;
   TIM_TimeBaseStructure.TIM_ClockDivision = 0;
   TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;
@@ -31,6 +31,14 @@ void setup_timers() {
   /* TIM3 enable counter */
   TIM_Cmd(TIM3, ENABLE);
   
+
+#if defined(ISR_STATS) || defined(GRAY8)
+  /* TIM5: 32 bit free running counter at the timer clock, a time base for measurements and time-outs */
+  RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM5, ENABLE);
+  TIM5->PSC = 0;
+  TIM5->ARR = 0xFFFFFFFF;
+  TIM5->CR1 |= TIM_CR1_CEN;
+#endif
 
   /* PWM configuration PD12 */
   
@@ -55,7 +63,10 @@ void setup_timers() {
   
   TIM_OCInitTypeDef outputChannelInit = {0,};
   outputChannelInit.TIM_OCMode = TIM_OCMode_PWM1;
-  outputChannelInit.TIM_Pulse = 110; // PWM duration from Period
+#ifndef CONTRAST_PWM
+#define CONTRAST_PWM 110 /* duty of the contrast PWM on PD12, out of the period of 500 */
+#endif
+  outputChannelInit.TIM_Pulse = CONTRAST_PWM; // PWM duration from Period
   outputChannelInit.TIM_OutputState = TIM_OutputState_Enable;
   outputChannelInit.TIM_OCPolarity = TIM_OCPolarity_High;
 
