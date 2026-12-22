@@ -1,9 +1,18 @@
 # STM32F4 Graphic LCD Controller #
 
-Firmware that turns an STM32F407 board into a controller for a 320x240 STN graphic LCD **without its own controller**,
-with 8 gray levels and a switchable backlight. The STM32 refreshes the panel itself (bit-banged on GPIOD from a timer
-interrupt); a host sends complete frames over SPI and does not have to do any timing. The
-[smartmeterdisplay](https://github.com/maartenplieger/smartmeterdisplay) project uses it with a Raspberry Pi as the host.
+**8 gray levels on a monochrome LCD.** The panel can only switch a pixel on or off; this firmware switches every pixel
+quickly enough, and in the right pattern, that the eye sees 8 shades (frame rate control).
+
+It turns an STM32F407 board into a controller for a 320x240 STN graphic LCD **without its own controller**
+(a "controllerless" panel with only FLM / LP / CP and a 4-bit data bus), with a switchable backlight. The STM32 refreshes
+the panel itself (bit-banged on GPIOD from a timer interrupt); a host sends complete frames over SPI and does not have to
+do any timing. The [smartmeterdisplay](https://github.com/maartenplieger/smartmeterdisplay) project uses it with a
+Raspberry Pi as the host.
+
+Keywords: controllerless LCD, raw STN / FSTN panel, 320x240 monochrome graphic LCD, grayscale, greyscale, frame rate
+control (FRC), FLM (FRAME), LP (LOAD, CL1), CP (CL2), D0-D3, 1/240 duty, STM32F4, Raspberry Pi, SPI. Panels of this kind
+use column and row driver chips such as the NT7086, without a controller such as the SED1335, RA8835 or S1D13700 in
+between; one of them is the Newhaven NHD-320240WG-ATMI-TZ# (see [docs/wiring.md](docs/wiring.md)).
 
 Pages of smartmeterdisplay on the finished display (8 gray levels, backlight on):
 
@@ -59,7 +68,7 @@ above the pass' threshold. The thresholds are done in the order 0,5,2,4,1,6,3, w
 over the refresh and reduces flicker. A refresh takes about 30 ms (33 Hz). Tested on the real display.
 
 * `CP_NOPS` (default 16) sets the width of the data clock pulse and with it the refresh rate; 24 gives 25 Hz.
-* `CONTRAST_PWM` (default 128 out of 500) is the contrast PWM on PD12. A faster refresh makes the picture lighter, so the
+* `CONTRAST_PWM` (default 126 out of 500) is the contrast PWM on PD12. A faster refresh makes the picture lighter, so the
   two go together; another panel may need another value. For 25 Hz: `make EXTRA_DEFS="-DCP_NOPS=24 -DCONTRAST_PWM=110"`.
 * `EXTRA_DEFS="-DISR_STATS"` measures the interrupt times (read them with `tools/isr_stats.sh` in smartmeterdisplay).
 * 16 levels do not work: 15 passes would refresh at about 8 Hz.
@@ -125,6 +134,11 @@ driving RESET/BOOT0/BOOT1 from GPIO 17/27/22.
   [original by Ross Wolin](https://github.com/rowol/stm32_discovery_arm_gcc/blob/master/blinky/.gdbinit).
 
 The display needs the PWM on PD12 (TIM4 channel 1) that `setup_timers.h` starts; a build without it shows a blank screen.
+
+## Licence ##
+
+[Apache License 2.0](LICENSE), copyright Maarten Plieger. The files from others keep their own terms: `stm32_flash.ld`
+(Atollic), and `stm32f4xx_conf.h` and `system_stm32f4xx.c` (STMicroelectronics).
 
 ## Thanks ##
 

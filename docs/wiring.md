@@ -44,7 +44,7 @@ Modes (set by the host before every start):
 | PD6 | LP | line pulse, latches the 320 pixels of a line |
 | PD7 | CP | data clock, one pulse per nibble |
 | PD5 | backlight | through 470 ohm to the base of a BC557 (PNP) that replaced resistor R27 on the LCD module; low = on |
-| PD12 | contrast / bias | PWM from TIM4 channel 1, duty 128/500 (4-level firmware: 110/500); the display shows nothing without it |
+| PD12 | contrast / bias | PWM from TIM4 channel 1, duty 126/500 (4-level firmware: 110/500); the display shows nothing without it |
 | GND | GND | common ground |
 
 The panel has no controller of its own. A TIM3 interrupt sends one line at a time; the 8 gray levels come from 7 passes of

@@ -54,13 +54,13 @@
  * so the lines follow each other as fast as the interrupt runs. The interrupt takes that long because of the data clock: CP_NOPS
  * sets the pulse width of that clock. With CP_NOPS 24 a line takes 23.8 us (40 ms for the 7 passes, 25 Hz), with 16 (the default
  * of the 8-level build) about 18 us (30 ms, 33 Hz). The faster refresh makes the panel lighter, which the contrast PWM on PD12
- * makes up for: CONTRAST_PWM 128 instead of 110 (tested by eye: 110 too light, 125 a tad light, 130 a tad dark, 150 far too dark). */
+ * makes up for: CONTRAST_PWM 126 instead of 110 (tested by eye: 110 too light, 125 a tad light, 128 and 130 a tad dark, 150 far too dark). */
 #ifdef GRAY8
 #ifndef CP_NOPS
 #define CP_NOPS 16
 #endif
 #ifndef CONTRAST_PWM
-#define CONTRAST_PWM 128
+#define CONTRAST_PWM 126
 #endif
 #endif
 #ifndef LINE_CLOCKS
